@@ -13,6 +13,7 @@ import org.fossify.commons.views.MyRecyclerView
 import org.fossify.phone.activities.MainActivity
 import org.fossify.phone.activities.SimpleActivity
 import org.fossify.phone.adapters.ContactsAdapter
+import org.fossify.phone.adapters.GroupsAdapter
 import org.fossify.phone.adapters.RecentCallsAdapter
 import org.fossify.phone.databinding.FragmentLettersLayoutBinding
 import org.fossify.phone.databinding.FragmentRecentsBinding
@@ -52,6 +53,11 @@ abstract class MyViewPagerFragment<BINDING : MyViewPagerFragment.InnerBinding>(c
     fun fontSizeChanged() {
         if (this is RecentsFragment) {
             (innerBinding.recentsList.adapter as? RecentCallsAdapter)?.apply {
+                fontSize = activity.getTextSize()
+                notifyDataSetChanged()
+            }
+        } else if (this is GroupsFragment) {
+            (innerBinding.fragmentList?.adapter as? GroupsAdapter)?.apply {
                 fontSize = activity.getTextSize()
                 notifyDataSetChanged()
             }

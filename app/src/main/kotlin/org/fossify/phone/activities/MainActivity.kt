@@ -38,6 +38,7 @@ import org.fossify.phone.extensions.handleFullScreenNotificationsPermission
 import org.fossify.phone.extensions.launchCreateNewContactIntent
 import org.fossify.phone.fragments.ContactsFragment
 import org.fossify.phone.fragments.FavoritesFragment
+import org.fossify.phone.fragments.GroupsFragment
 import org.fossify.phone.fragments.MyViewPagerFragment
 import org.fossify.phone.fragments.RecentsFragment
 import org.fossify.phone.helpers.OPEN_DIAL_PAD_AT_LAUNCH
@@ -197,8 +198,8 @@ class MainActivity : SimpleActivity() {
         val currentFragment = getCurrentFragment()
         binding.mainMenu.requireToolbar().menu.apply {
             findItem(R.id.clear_call_history).isVisible = currentFragment == getRecentsFragment()
-            findItem(R.id.sort).isVisible = currentFragment != getRecentsFragment()
-            findItem(R.id.filter).isVisible = currentFragment != getRecentsFragment()
+            findItem(R.id.sort).isVisible = currentFragment != getRecentsFragment() && currentFragment !is GroupsFragment
+            findItem(R.id.filter).isVisible = currentFragment != getRecentsFragment() && currentFragment !is GroupsFragment
             findItem(R.id.create_new_contact).isVisible = currentFragment == getContactsFragment()
             findItem(R.id.change_view_type).isVisible = currentFragment == getFavoritesFragment()
             findItem(R.id.column_count).isVisible = currentFragment == getFavoritesFragment() && config.viewType == VIEW_TYPE_GRID
@@ -342,6 +343,10 @@ class MainActivity : SimpleActivity() {
             icons.add(R.drawable.ic_star_vector)
         }
 
+        if (showTabs and TAB_GROUPS != 0) {
+            icons.add(org.fossify.commons.R.drawable.ic_people_vector)
+        }
+
         if (showTabs and TAB_CALL_HISTORY != 0) {
             icons.add(R.drawable.ic_clock_filled_vector)
         }
@@ -359,6 +364,10 @@ class MainActivity : SimpleActivity() {
 
         if (showTabs and TAB_FAVORITES != 0) {
             icons.add(R.drawable.ic_star_outline_vector)
+        }
+
+        if (showTabs and TAB_GROUPS != 0) {
+            icons.add(org.fossify.commons.R.drawable.ic_people_outline_vector)
         }
 
         if (showTabs and TAB_CALL_HISTORY != 0) {
@@ -452,6 +461,7 @@ class MainActivity : SimpleActivity() {
         val drawableId = when (position) {
             0 -> R.drawable.ic_person_vector
             1 -> R.drawable.ic_star_vector
+            2 -> if (config.showTabs and TAB_GROUPS != 0) org.fossify.commons.R.drawable.ic_people_vector else R.drawable.ic_clock_vector
             else -> R.drawable.ic_clock_vector
         }
 
@@ -462,6 +472,7 @@ class MainActivity : SimpleActivity() {
         val stringId = when (position) {
             0 -> R.string.contacts_tab
             1 -> R.string.favorites_tab
+            2 -> if (config.showTabs and TAB_GROUPS != 0) R.string.groups else R.string.call_history_tab
             else -> R.string.call_history_tab
         }
 
@@ -496,6 +507,7 @@ class MainActivity : SimpleActivity() {
         cacheContacts()
         getContactsFragment()?.refreshItems()
         getFavoritesFragment()?.refreshItems()
+        getGroupsFragment()?.refreshItems()
         getRecentsFragment()?.refreshItems()
     }
 
@@ -511,6 +523,10 @@ class MainActivity : SimpleActivity() {
             fragments.add(getFavoritesFragment())
         }
 
+        if (showTabs and TAB_GROUPS > 0) {
+            fragments.add(getGroupsFragment())
+        }
+
         if (showTabs and TAB_CALL_HISTORY > 0) {
             fragments.add(getRecentsFragment())
         }
@@ -524,33 +540,33 @@ class MainActivity : SimpleActivity() {
 
     private fun getFavoritesFragment(): FavoritesFragment? = findViewById(R.id.favorites_fragment)
 
+    private fun getGroupsFragment(): GroupsFragment? = findViewById(R.id.groups_fragment)
+
     private fun getRecentsFragment(): RecentsFragment? = findViewById(R.id.recents_fragment)
 
     private fun getDefaultTab(): Int {
         val showTabsMask = config.showTabs
+        var position = 0
         return when (config.defaultTab) {
             TAB_LAST_USED -> if (config.lastUsedViewPagerPage < binding.mainTabsHolder.tabCount) config.lastUsedViewPagerPage else 0
-            TAB_CONTACTS -> 0
-            TAB_FAVORITES -> if (showTabsMask and TAB_CONTACTS > 0) 1 else 0
-            else -> {
-                if (showTabsMask and TAB_CALL_HISTORY > 0) {
-                    if (showTabsMask and TAB_CONTACTS > 0) {
-                        if (showTabsMask and TAB_FAVORITES > 0) {
-                            2
-                        } else {
-                            1
-                        }
-                    } else {
-                        if (showTabsMask and TAB_FAVORITES > 0) {
-                            1
-                        } else {
-                            0
-                        }
-                    }
-                } else {
-                    0
-                }
-            }
+            TAB_CONTACTS -> if (showTabsMask and TAB_CONTACTS > 0) 0 else 0
+            TAB_FAVORITES -> if (showTabsMask and TAB_FAVORITES > 0) {
+                position = if (showTabsMask and TAB_CONTACTS > 0) 1 else 0
+                position
+            } else 0
+            TAB_GROUPS -> if (showTabsMask and TAB_GROUPS > 0) {
+                position = 0
+                if (showTabsMask and TAB_CONTACTS > 0) position++
+                if (showTabsMask and TAB_FAVORITES > 0) position++
+                position
+            } else 0
+            else -> if (showTabsMask and TAB_CALL_HISTORY > 0) {
+                position = 0
+                if (showTabsMask and TAB_CONTACTS > 0) position++
+                if (showTabsMask and TAB_FAVORITES > 0) position++
+                if (showTabsMask and TAB_GROUPS > 0) position++
+                position
+            } else 0
         }
     }
 

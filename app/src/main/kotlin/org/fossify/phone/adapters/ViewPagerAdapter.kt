@@ -6,6 +6,7 @@ import androidx.viewpager.widget.PagerAdapter
 import org.fossify.commons.helpers.TAB_CALL_HISTORY
 import org.fossify.commons.helpers.TAB_CONTACTS
 import org.fossify.commons.helpers.TAB_FAVORITES
+import org.fossify.commons.helpers.TAB_GROUPS
 import org.fossify.phone.R
 import org.fossify.phone.activities.SimpleActivity
 import org.fossify.phone.extensions.config
@@ -43,6 +44,10 @@ class ViewPagerAdapter(val activity: SimpleActivity) : PagerAdapter() {
 
         if (showTabs and TAB_FAVORITES > 0) {
             fragments.add(R.layout.fragment_favorites)
+        }
+
+        if (showTabs and TAB_GROUPS > 0) {
+            fragments.add(R.layout.fragment_groups)
         }
 
         if (showTabs and TAB_CALL_HISTORY > 0) {

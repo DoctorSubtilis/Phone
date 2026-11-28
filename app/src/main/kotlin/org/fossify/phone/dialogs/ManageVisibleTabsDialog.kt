@@ -7,6 +7,7 @@ import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.TAB_CALL_HISTORY
 import org.fossify.commons.helpers.TAB_CONTACTS
 import org.fossify.commons.helpers.TAB_FAVORITES
+import org.fossify.commons.helpers.TAB_GROUPS
 import org.fossify.commons.views.MyAppCompatCheckbox
 import org.fossify.phone.R
 import org.fossify.phone.databinding.DialogManageVisibleTabsBinding
@@ -21,6 +22,7 @@ class ManageVisibleTabsDialog(val activity: BaseSimpleActivity) {
         tabs.apply {
             put(TAB_CONTACTS, R.id.manage_visible_tabs_contacts)
             put(TAB_FAVORITES, R.id.manage_visible_tabs_favorites)
+            put(TAB_GROUPS, R.id.manage_visible_tabs_groups)
             put(TAB_CALL_HISTORY, R.id.manage_visible_tabs_call_history)
         }
 
