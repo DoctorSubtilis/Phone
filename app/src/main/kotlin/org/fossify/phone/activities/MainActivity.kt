@@ -378,7 +378,7 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun initFragments() {
-        binding.viewPager.offscreenPageLimit = 2
+        setOffscreenPageLimit()
         binding.viewPager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
             override fun onPageScrollStateChanged(state: Int) {}
 
@@ -487,6 +487,7 @@ class MainActivity : SimpleActivity() {
         binding.apply {
             if (viewPager.adapter == null) {
                 viewPager.adapter = ViewPagerAdapter(this@MainActivity)
+                setOffscreenPageLimit()
                 viewPager.currentItem = if (openLastTab) config.lastUsedViewPagerPage else getDefaultTab()
                 viewPager.onGlobalLayout {
                     refreshFragments()
@@ -495,6 +496,12 @@ class MainActivity : SimpleActivity() {
                 refreshFragments()
             }
         }
+    }
+
+    private fun setOffscreenPageLimit() {
+        val pageCount = binding.viewPager.adapter?.count
+            ?: tabsList.count { config.showTabs and it != 0 }
+        binding.viewPager.offscreenPageLimit = pageCount.coerceAtLeast(1)
     }
 
     private fun launchDialpad() {

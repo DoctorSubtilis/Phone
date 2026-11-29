@@ -56,6 +56,10 @@ class GroupsFragment(
     }
 
     override fun refreshItems(invalidate: Boolean, callback: (() -> Unit)?) {
+        if (allGroups.isNotEmpty()) {
+            updateGroups(allGroups)
+        }
+
         ContactsHelper(context).getContacts(showOnlyContactsWithNumbers = true) { contacts ->
             ContactsHelper(context).getStoredGroups { storedGroups ->
                 val mutableGroups = ArrayList(storedGroups)

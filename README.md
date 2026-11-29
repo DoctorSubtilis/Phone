@@ -27,6 +27,20 @@ Download the Fossify Phone App now and step into a mobile world where privacy se
 ➡️ Join the community on Reddit: https://www.reddit.com/r/Fossify<br>
 ➡️ Connect on Telegram: https://t.me/Fossify
 
+## Building a signed release APK
+
+Release APKs require a persistent keystore. Copy `keystore.properties_sample` to
+`keystore.properties`, set its values to your existing keystore details, and make
+sure the configured keystore file exists. The properties file and default
+`keystore.jks` are excluded from Git; ensure any alternate keystore path is also
+excluded.
+Alternatively, provide `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`,
+`SIGNING_STORE_FILE`, and `SIGNING_STORE_PASSWORD` as environment variables.
+
+Build the Foss variant with `./gradlew assembleFossRelease`. Release packaging
+fails if a signing keystore is not configured; debug builds remain available for
+development.
+
 <div align="center">
 <img alt="App image" src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_en-US.png" width="30%">
 <img alt="App image" src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_en-US.png" width="30%">

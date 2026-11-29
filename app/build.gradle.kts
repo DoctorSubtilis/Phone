@@ -16,10 +16,25 @@ if (keystorePropertiesFile.exists()) {
 }
 
 fun hasSigningVars(): Boolean {
-    return providers.environmentVariable("SIGNING_KEY_ALIAS").orNull != null
-            && providers.environmentVariable("SIGNING_KEY_PASSWORD").orNull != null
-            && providers.environmentVariable("SIGNING_STORE_FILE").orNull != null
-            && providers.environmentVariable("SIGNING_STORE_PASSWORD").orNull != null
+    val storeFile = providers.environmentVariable("SIGNING_STORE_FILE").orNull
+    return !providers.environmentVariable("SIGNING_KEY_ALIAS").orNull.isNullOrBlank()
+            && !providers.environmentVariable("SIGNING_KEY_PASSWORD").orNull.isNullOrBlank()
+            && !storeFile.isNullOrBlank()
+            && file(storeFile).isFile
+            && !providers.environmentVariable("SIGNING_STORE_PASSWORD").orNull.isNullOrBlank()
+}
+
+fun hasLocalSigningConfig(): Boolean {
+    val storeFile = keystoreProperties.getProperty("storeFile")
+    return !keystoreProperties.getProperty("keyAlias").isNullOrBlank()
+            && !keystoreProperties.getProperty("keyPassword").isNullOrBlank()
+            && !storeFile.isNullOrBlank()
+            && file(storeFile).isFile
+            && !keystoreProperties.getProperty("storePassword").isNullOrBlank()
+}
+
+fun hasReleaseSigningConfig(): Boolean {
+    return hasLocalSigningConfig() || hasSigningVars()
 }
 
 base {
@@ -39,7 +54,7 @@ android {
     }
 
     signingConfigs {
-        if (keystorePropertiesFile.exists()) {
+        if (hasLocalSigningConfig()) {
             register("release") {
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
@@ -54,7 +69,7 @@ android {
                 storePassword = providers.environmentVariable("SIGNING_STORE_PASSWORD").get()
             }
         } else {
-            logger.warn("Warning: No signing config found. Build will be unsigned.")
+            logger.warn("Release signing is not configured; release APK packaging will fail.")
         }
     }
 
@@ -74,7 +89,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            if (keystorePropertiesFile.exists() || hasSigningVars()) {
+            if (hasReleaseSigningConfig()) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
@@ -125,6 +140,19 @@ android {
     bundle {
         language {
             enableSplit = false
+        }
+    }
+}
+
+tasks.configureEach {
+    if ((name.startsWith("package") || name.startsWith("bundle")) && name.endsWith("Release")) {
+        doFirst {
+            if (!hasReleaseSigningConfig()) {
+                throw GradleException(
+                    "Release artifacts require a persistent keystore. Configure keystore.properties " +
+                        "or the SIGNING_* environment variables."
+                )
+            }
         }
     }
 }

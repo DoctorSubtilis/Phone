@@ -77,6 +77,8 @@ class RecentsFragment(
     override fun refreshItems(invalidate: Boolean, callback: (() -> Unit)?) {
         if (invalidate) {
             allRecentCalls = emptyList()
+        } else if (allRecentCalls.isNotEmpty()) {
+            gotRecents(allRecentCalls)
         }
 
         refreshCallLog(loadAll = false) {

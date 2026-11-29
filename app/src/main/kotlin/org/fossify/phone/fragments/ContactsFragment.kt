@@ -86,6 +86,10 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
     }
 
     override fun refreshItems(invalidate: Boolean, callback: (() -> Unit)?) {
+        if (allContacts.isNotEmpty()) {
+            gotContacts(allContacts)
+        }
+
         val privateCursor = context?.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
         ContactsHelper(context).getContacts(showOnlyContactsWithNumbers = true) { contacts ->
             allContacts = contacts
@@ -100,7 +104,7 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
             (activity as MainActivity).cacheContacts()
 
             activity?.runOnUiThread {
-                gotContacts(contacts)
+                gotContacts(allContacts)
                 callback?.invoke()
             }
         }
